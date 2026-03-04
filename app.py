@@ -15,6 +15,7 @@ apps = [
         "icon": "🎙️",
         "url": "https://azure-voice-over.vercel.app/",
         "tag": "Audio",
+        "new_tab": True,
     },
     {
         "key": "h5p",
@@ -23,6 +24,7 @@ apps = [
         "icon": "🧩",
         "url": "https://h5p-autogen.streamlit.app/?embedded=true",
         "tag": "Interactive",
+        "new_tab": False,
     },
     {
         "key": "study",
@@ -31,6 +33,7 @@ apps = [
         "icon": "📚",
         "url": "https://study-gen.streamlit.app/?embedded=true",
         "tag": "Education",
+        "new_tab": False,
     },
     {
         "key": "podcast",
@@ -39,6 +42,7 @@ apps = [
         "icon": "🎧",
         "url": "https://easypodcastcreator.streamlit.app/?embedded=true",
         "tag": "Audio",
+        "new_tab": False,
     },
 ]
 
@@ -179,13 +183,18 @@ else:
             line-height: 1.5;
         }
 
+
         /* Pull the Streamlit button up into the card */
         .stColumn .stButton {
-            margin-top: -62px;
+            margin-top: -58px;
             position: relative;
             z-index: 2;
             padding-left: 24px;
-            padding-bottom: 20px;
+            padding-bottom: 16px;
+        }
+        .stColumn .stButton > div {
+            margin: 0 !important;
+            padding: 0 !important;
         }
 
         /* Style the Streamlit buttons as Launch buttons */
@@ -195,11 +204,16 @@ else:
             color: #fff !important;
             border-radius: 7px !important;
             font-weight: 600 !important;
-            font-size: 12px !important;
-            padding: 6px 18px !important;
+            font-size: 13px !important;
+            padding: 0 22px !important;
+            height: 38px !important;
+            min-height: 38px !important;
+            max-height: 38px !important;
+            line-height: 38px !important;
             cursor: pointer !important;
             transition: all 0.2s !important;
             width: auto !important;
+            box-sizing: border-box !important;
         }
         .stButton > button:hover {
             background: rgb(76, 123, 234) !important;
@@ -208,6 +222,39 @@ else:
         .stButton > button:active, .stButton > button:focus {
             background: rgb(46, 93, 204) !important;
             color: #fff !important;
+        }
+
+        /* New-tab link styled as Launch button — exact same size */
+        .new-tab-launch {
+            display: inline-block;
+            background: rgb(56, 103, 214);
+            border: none;
+            color: #fff !important;
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 0 22px;
+            height: 38px;
+            line-height: 38px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+        }
+        .new-tab-launch:hover {
+            background: rgb(76, 123, 234);
+            transform: translateX(2px);
+            color: #fff !important;
+            text-decoration: none;
+        }
+
+        .new-tab-btn-wrap {
+            margin-top: -58px;
+            position: relative;
+            z-index: 2;
+            padding-left: 24px;
+            padding-bottom: 30px;
         }
 
         /* Hide default Streamlit elements */
@@ -249,6 +296,17 @@ else:
                         <div class="card-desc">{app['description']}</div>
                     </div>
                     """, unsafe_allow_html=True)
-                    if st.button(f"Launch App →", key=app["key"]):
-                        st.session_state.current_app = app["key"]
-                        st.rerun()
+
+                    if app.get("new_tab"):
+                        # Render an HTML link styled as the launch button
+                        st.markdown(f"""
+                        <div class="new-tab-btn-wrap">
+                            <a href="{app['url']}" target="_blank" rel="noopener noreferrer" class="new-tab-launch">
+                                Open in New Tab ↗
+                            </a>
+                        </div>
+                        """, unsafe_allow_html=True)
+                    else:
+                        if st.button(f"Launch App →", key=app["key"]):
+                            st.session_state.current_app = app["key"]
+                            st.rerun()
