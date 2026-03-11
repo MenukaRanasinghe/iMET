@@ -1,4 +1,5 @@
 import streamlit as st
+import textwrap
 
 st.set_page_config(
     page_title="My Apps",
@@ -15,7 +16,8 @@ apps = [
         "icon": "🎙️",
         "url": "https://azure-voice-over.vercel.app/",
         "tag": "Audio",
-        "new_tab": True,
+        "new_tab_only": True,
+        "show_inline_link": False,
     },
     {
         "key": "h5p",
@@ -24,7 +26,8 @@ apps = [
         "icon": "🧩",
         "url": "https://h5p-autogen.streamlit.app/?embedded=true",
         "tag": "Interactive",
-        "new_tab": False,
+        "new_tab_only": False,
+        "show_inline_link": True,
     },
     {
         "key": "study",
@@ -33,7 +36,8 @@ apps = [
         "icon": "📚",
         "url": "https://study-gen.streamlit.app/?embedded=true",
         "tag": "Education",
-        "new_tab": False,
+        "new_tab_only": False,
+        "show_inline_link": True,
     },
     {
         "key": "podcast",
@@ -42,67 +46,117 @@ apps = [
         "icon": "🎧",
         "url": "https://easypodcastcreator.streamlit.app/?embedded=true",
         "tag": "Audio",
-        "new_tab": False,
+        "new_tab_only": False,
+        "show_inline_link": True,
+    },
+    {
+        "key": "slc_formatter",
+        "name": "SLC Easy Formatter",
+        "description": "Format SLC content quickly and consistently",
+        "icon": "🪄",
+        "url": "https://slc-easy-formatter.streamlit.app/?embedded=true",
+        "tag": "Formatting",
+        "new_tab_only": False,
+        "show_inline_link": True,
     },
 ]
 
-# Session state for navigation
-if "current_app" not in st.session_state:
-    st.session_state.current_app = None
+apps_by_key = {app["key"]: app for app in apps}
 
-# ── APP VIEW (iframe + back button) ──
-if st.session_state.current_app:
-    app = next(a for a in apps if a["key"] == st.session_state.current_app)
+# Query param navigation
+current_app = st.query_params.get("app", None)
 
-    st.markdown("""
+# ── APP VIEW ──
+if current_app and current_app in apps_by_key:
+    app = apps_by_key[current_app]
+
+    st.markdown(textwrap.dedent("""
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        .stApp { background: #0B0F19; font-family: 'Inter', sans-serif; }
+
+        .stApp {
+            background: #0B0F19;
+            font-family: 'Inter', sans-serif;
+        }
+
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
         .stDeployButton {display: none;}
         header[data-testid="stHeader"] {background: transparent;}
-        .block-container { padding-top: 1rem; padding-bottom: 0; max-width: 100%; }
-        
-        /* Back button */
-        .stButton > button {
-            background: rgba(56, 103, 214, 0.1) !important;
-            border: 1px solid rgba(56, 103, 214, 0.3) !important;
-            color: rgb(56, 103, 214) !important;
-            font-weight: 600 !important;
-            border-radius: 8px !important;
+        .block-container {
+            padding-top: 1rem;
+            padding-bottom: 0;
+            max-width: 100%;
         }
-        .stButton > button:hover {
-            background: rgba(56, 103, 214, 0.2) !important;
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            background: rgba(56, 103, 214, 0.10);
+            border: 1px solid rgba(56, 103, 214, 0.30);
+            color: rgb(56, 103, 214) !important;
+            white-space: nowrap;
+        }
+
+        .back-link:hover {
+            background: rgba(56, 103, 214, 0.20);
             color: #fff !important;
+            text-decoration: none;
         }
     </style>
-    """, unsafe_allow_html=True)
+    """), unsafe_allow_html=True)
 
     col_back, col_info = st.columns([1, 11])
+
     with col_back:
-        if st.button("← Back", key="back_btn"):
-            st.session_state.current_app = None
-            st.rerun()
+        st.markdown(
+            '<a href="/" target="_self" class="back-link">← Back</a>',
+            unsafe_allow_html=True,
+        )
+
     with col_info:
-        st.markdown(f"""
+        st.markdown(textwrap.dedent(f"""
         <div style="display:flex; align-items:center; gap:10px; padding-top:6px;">
             <span style="font-size:20px;">{app['icon']}</span>
-            <span style="font-family:Inter,sans-serif; font-size:16px; font-weight:600; color:#F1F5F9;">{app['name']}</span>
-            <span style="font-size:10px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:rgb(56,103,214); background:rgba(56,103,214,0.12); padding:3px 8px; border-radius:5px;">{app['tag']}</span>
+            <span style="font-size:16px; font-weight:600; color:#F1F5F9;">{app['name']}</span>
+            <span style="
+                font-size:10px;
+                font-weight:600;
+                letter-spacing:0.05em;
+                text-transform:uppercase;
+                color:rgb(56,103,214);
+                background:rgba(56,103,214,0.12);
+                padding:3px 8px;
+                border-radius:5px;
+            ">{app['tag']}</span>
         </div>
-        """, unsafe_allow_html=True)
+        """), unsafe_allow_html=True)
 
-    st.markdown(f"""
-    <iframe src="{app['url']}" 
-        style="width:100%; height:85vh; border:1px solid rgba(255,255,255,0.06); border-radius:12px; background:#0B0F19;"
-        frameborder="0" allowfullscreen>
+    st.markdown(textwrap.dedent(f"""
+    <iframe
+        src="{app['url']}"
+        style="
+            width:100%;
+            height:85vh;
+            border:1px solid rgba(255,255,255,0.06);
+            border-radius:12px;
+            background:#0B0F19;
+        "
+        frameborder="0"
+        allowfullscreen>
     </iframe>
-    """, unsafe_allow_html=True)
+    """), unsafe_allow_html=True)
 
 # ── DASHBOARD VIEW ──
 else:
-    st.markdown("""
+    st.markdown(textwrap.dedent("""
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
@@ -130,14 +184,11 @@ else:
             border: 1px solid rgba(255,255,255,0.05);
             border-top: 3px solid rgb(56, 103, 214);
             border-radius: 14px;
-            padding: 28px 24px;
-            padding-bottom: 74px;
-            overflow: visible;
-            height: 230px;
+            padding: 28px 24px 24px 24px;
+            height: 260px;
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            box-sizing: border-box;
-            position: relative;
         }
 
         .card-top {
@@ -156,6 +207,7 @@ else:
             align-items: center;
             justify-content: center;
             font-size: 24px;
+            flex-shrink: 0;
         }
 
         .card-tag {
@@ -167,6 +219,7 @@ else:
             border-radius: 6px;
             color: rgb(56, 103, 214);
             background: rgba(56, 103, 214, 0.12);
+            flex-shrink: 0;
         }
 
         .card-title {
@@ -183,130 +236,120 @@ else:
             line-height: 1.5;
         }
 
-
-        /* Pull the Streamlit button up into the card */
-        .stColumn .stButton {
-            margin-top: -58px;
-            position: relative;
-            z-index: 2;
-            padding-left: 24px;
-            padding-bottom: 16px;
-        }
-        .stColumn .stButton > div {
-            margin: 0 !important;
-            padding: 0 !important;
+        .card-body {
+            flex: 1;
         }
 
-        /* Style the Streamlit buttons as Launch buttons */
-        .stButton > button {
-            background: rgb(56, 103, 214) !important;
-            border: none !important;
-            color: #fff !important;
-            border-radius: 7px !important;
-            font-weight: 600 !important;
-            font-size: 13px !important;
-            padding: 0 22px !important;
-            height: 38px !important;
-            min-height: 38px !important;
-            max-height: 38px !important;
-            line-height: 38px !important;
-            cursor: pointer !important;
-            transition: all 0.2s !important;
-            width: auto !important;
-            box-sizing: border-box !important;
-        }
-        .stButton > button:hover {
-            background: rgb(76, 123, 234) !important;
-            transform: translateX(2px);
-        }
-        .stButton > button:active, .stButton > button:focus {
-            background: rgb(46, 93, 204) !important;
-            color: #fff !important;
+        .card-actions {
+            margin-top: auto;
+            padding-top: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
         }
 
-        /* New-tab link styled as Launch button — exact same size */
-        .new-tab-launch {
-            display: inline-block;
-            background: rgb(56, 103, 214);
-            border: none;
-            color: #fff !important;
+        .launch-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 38px;
+            padding: 0 18px;
             border-radius: 7px;
+            background: rgb(56, 103, 214);
+            color: #fff !important;
+            text-decoration: none;
             font-weight: 600;
             font-size: 13px;
-            padding: 0 22px;
-            height: 38px;
-            line-height: 38px;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-decoration: none;
-            font-family: 'Inter', sans-serif;
-            box-sizing: border-box;
+            white-space: nowrap;
+            transition: all 0.2s ease;
         }
-        .new-tab-launch:hover {
+
+        .launch-btn:hover {
             background: rgb(76, 123, 234);
-            transform: translateX(2px);
             color: #fff !important;
             text-decoration: none;
+            transform: translateX(2px);
         }
 
-        .new-tab-btn-wrap {
-            margin-top: -58px;
-            position: relative;
-            z-index: 2;
-            padding-left: 24px;
-            padding-bottom: 30px;
+        .inline-link {
+            font-size: 13px;
+            font-weight: 500;
+            color: #93C5FD !important;
+            text-decoration: none;
+            white-space: nowrap;
         }
 
-        /* Hide default Streamlit elements */
+        .inline-link:hover {
+            color: #BFDBFE !important;
+            text-decoration: underline;
+        }
+
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
         .stDeployButton {display: none;}
         header[data-testid="stHeader"] {background: transparent;}
-        .block-container { max-width: 900px; }
+        .block-container { max-width: 1400px; }
     </style>
-    """, unsafe_allow_html=True)
+    """), unsafe_allow_html=True)
 
-    # Header
-    st.markdown("""
+    st.markdown(textwrap.dedent("""
     <div class="header">
         <div>
-            <h1> My Apps</h1>
-            <p>Select an app to launch</p>
+            <h1>My Apps</h1>
+            <p>Select an app to continue</p>
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """), unsafe_allow_html=True)
 
-    st.markdown("<div style='height: 16px'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:16px'></div>", unsafe_allow_html=True)
 
-    # Render cards row by row
-    for row_start in range(0, len(apps), 2):
-        cols = st.columns(2, gap="medium")
-        for j in range(2):
-            idx = row_start + j
-            if idx < len(apps):
-                app = apps[idx]
-                with cols[j]:
-                    st.markdown(f"""
-                    <div class="app-card">
-                        <div class="card-top">
-                            <div class="card-icon">{app['icon']}</div>
-                            <span class="card-tag">{app['tag']}</span>
-                        </div>
-                        <div class="card-title">{app['name']}</div>
-                        <div class="card-desc">{app['description']}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
+    def render_card(app, col):
+        with col:
+            if app["new_tab_only"]:
+                actions_html = f"""
+<div class="card-actions">
+    <a href="{app['url']}" target="_blank" rel="noopener noreferrer" class="launch-btn">
+        Open in New Tab ↗
+    </a>
+</div>
+"""
+            else:
+                actions_html = f"""
+<div class="card-actions">
+    <a href="/?app={app['key']}" target="_self" class="launch-btn">
+        Launch App →
+    </a>
+    <a href="{app['url']}" target="_blank" rel="noopener noreferrer" class="inline-link">
+        Open in new tab ↗
+    </a>
+</div>
+"""
 
-                    if app.get("new_tab"):
-                        # Render an HTML link styled as the launch button
-                        st.markdown(f"""
-                        <div class="new-tab-btn-wrap">
-                            <a href="{app['url']}" target="_blank" rel="noopener noreferrer" class="new-tab-launch">
-                                Open in New Tab ↗
-                            </a>
-                        </div>
-                        """, unsafe_allow_html=True)
-                    else:
-                        if st.button(f"Launch App →", key=app["key"]):
-                            st.session_state.current_app = app["key"]
-                            st.rerun()
+            card_html = f"""
+<div class="app-card">
+    <div class="card-top">
+        <div class="card-icon">{app['icon']}</div>
+        <span class="card-tag">{app['tag']}</span>
+    </div>
+    <div class="card-body">
+        <div class="card-title">{app['name']}</div>
+        <div class="card-desc">{app['description']}</div>
+    </div>
+    {actions_html}
+</div>
+"""
+            st.markdown(textwrap.dedent(card_html), unsafe_allow_html=True)
+
+    # First row: 3 cards
+    row1 = st.columns(3, gap="medium")
+    render_card(apps[0], row1[0])
+    render_card(apps[1], row1[1])
+    render_card(apps[2], row1[2])
+
+    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
+
+    # Second row: 2 cards aligned left
+    row2 = st.columns([1, 1, 1], gap="medium")
+    render_card(apps[3], row2[0])
+    render_card(apps[4], row2[1])
